@@ -11,3 +11,13 @@
 
 .panel-tools { flex-wrap: wrap; justify-content: flex-end; }
 .structure-tab:focus-visible, .small-button:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+
+#linear{padding-block:36px}
+#linear h2{font:800 clamp(24px,4vw,38px) var(--display);margin:12px 0}
+#linear h3{font-size:16px;margin:24px 0 8px}
+#linear form,#linear ol{display:flex;flex-wrap:wrap;gap:8px;padding:0;margin:14px 0;list-style:none}
+#linear :is(input,button,li){background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:12px;font:600 14px var(--mono)}
+#linear input{width:95px}
+#linear li:first-child,#linear button:hover:enabled{background:var(--accent-dark);color:white}
+#linear button:disabled{opacity:.55}
+#linear ol:empty:before{content:"Empty";color:var(--muted)}

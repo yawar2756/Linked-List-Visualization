@@ -137,6 +137,21 @@
         </div>
       </section>
 
+      <section class="section-wrap" id="linear">
+        <div class="section-kicker">STACKS &amp; QUEUES</div>
+        <h2>Which value leaves first?</h2>
+        <p>Add the same number to both rows. The highlighted value leaves next.</p>
+        <form id="pairControls">
+          <input aria-label="Value for both structures" type="number" min="-999" max="999" value="40" required>
+          <button>Push / Enqueue</button>
+          <button type="button" id="takePair">Pop / Dequeue</button>
+          <button type="button" id="resetPair">Reset</button>
+        </form>
+        <h3>Stack · Last in, first out</h3><ol id="stackRow"></ol>
+        <h3>Queue · First in, first out</h3><ol id="queueRow"></ol>
+        <p role="status" id="pairResult"></p>
+      </section>
+
       <section class="guide-section section-wrap" id="guide">
         <div class="section-heading"><div><div class="section-kicker">A QUICK FIELD GUIDE</div><h2>Three structures. Three rules.</h2></div><p>Every pointer operation makes more sense once the shape is clear.</p></div>
         <div class="guide-grid">
@@ -148,9 +163,10 @@
 
       <section class="footer-cta section-wrap"><div><div class="section-kicker">READY FOR THE LAB?</div><h2>Understand the links.<br><span>Then write the code.</span></h2></div><a href="#lab" class="button primary">Back to the playground ↑</a></section>
     </main>
-    <footer class="footer"><a class="brand footer-brand" href="#top"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span>node<span class="brand-light">lab</span></span></a><span>Built for learning. Powered by pointers.</span><div class="footer-links"><a href="#lab">Lab</a><a href="#operations">Operations</a><a href="#guide">Guide</a></div></footer>
+    <footer class="footer"><a class="brand footer-brand" href="#top"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span>node<span class="brand-light">lab</span></span></a><span>Built for learning. Powered by pointers.</span><div class="footer-links"><a href="#lab">Lab</a><a href="#operations">Operations</a><a href="#linear">Stacks &amp; queues</a><a href="#guide">Guide</a></div></footer>
   </div>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="linear.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

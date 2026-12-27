@@ -1,0 +1,3 @@
+#!/bin/sh
+set -e
+node --check app.js && node --check linear.js && node tests/engine.test.js
