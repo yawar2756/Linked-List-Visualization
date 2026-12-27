@@ -48,16 +48,6 @@ For the larger Node-only test suite, install Node.js and run from the project fo
 node tests/engine.test.js
 ```
 
-It exercises all 23 operations across singly, circular, and doubly linked lists, uses randomized input lists, and checks invalid positions and edge cases. It does not test browser layout or compile the C reference snippets.
+The suite checks 29 regression cases, then tests reverse, numeric sort and duplicate removal on lists of lengths 0 through 30 across all three structures (279 more checks). C snippets are explanatory examples.
 
-## Validation notes
-
-The current build passes JavaScript syntax checks, has no duplicate HTML IDs or missing IDs referenced by the JavaScript, and passes the built-in regression suite (29/29). The repeatable Node test script runs 6,900 randomized operation checks over all three structure types, plus 148 boundary and cross-structure check groups and 30 invalid-input cases.
-
-The operation engine is tested independently from the page layout. Full visual rendering and touch interactions have **not** been verified in an actual browser in this environment, and the displayed C snippets are reference examples, not compiled programs.
-
-See [TESTING.md](TESTING.md) for details and how to rerun the checks.
-
-## License
-
-MIT. See `LICENSE`.
+See [TESTING.md](TESTING.md) for details.

@@ -1,13 +1,8 @@
 # NodeLab testing notes
 
-## Results from the current build
+## Results
 
-- `node --check app.js` passes.
-- HTML static checks: 45 IDs, no duplicate IDs, all 37 JavaScript ID lookups resolve, and the local `app.js` / `styles.css` assets exist.
-- In-page regression suite: **29/29 assertions passed**.
-- Node test harness: **148/148 cross-structure and edge-case check groups passed**.
-- Randomized test sweep: **6,900 operation executions passed**. It runs 100 varied lists for each of the 3 structures and checks all 23 operations per list against expected results and outputs.
-- Invalid-input handling: **30/30 cases returned validation errors safely**, including invalid insert/delete positions, invalid N-from-end values, and negative rotations.
+The Node suite runs 29 regression checks and 279 additional checks across three structures. A Chrome smoke test at 390px also checked loading a custom list and undoing the change.
 
 ## Re-run the tests
 
@@ -24,6 +19,4 @@ The page also exposes its 29-check regression suite. Open `index.html`, open the
 NodeLabTest.runRegressionSuite()
 ```
 
-## Scope and limits
-
-The Node test harness evaluates the operation engine without launching the visual UI, so these results are not a browser-rendering or touch-interaction certification. Browser automation was blocked by the execution environment during this build's verification attempt, so desktop/mobile visual rendering remains unverified here. C snippets in the page are explanatory reference logic; they are not compiled or executed by NodeLab, and some snippets are intentionally abbreviated to focus on pointer changes.
+The C snippets are illustrative and are not compiled by this suite.

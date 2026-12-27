@@ -499,10 +499,11 @@
   function stopPlayback(){if(playTimer){clearInterval(playTimer);playTimer=null;}const b=$('playPauseBtn');if(b)b.textContent='▶ Play';}
   function togglePlayback(){if(!trace||trace.index>=trace.steps.length-1)return;if(playTimer){stopPlayback();return;}$('playPauseBtn').textContent='Ⅱ Pause';playTimer=setInterval(()=>{if(!trace||trace.index>=trace.steps.length-1){stopPlayback();return;}nextStep();},1050);}
   function showToast(message){const t=$('toast');t.textContent=message;t.classList.add('visible');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('visible'),2800);}
-  function loadList(){stopPlayback();const raw=$('seedInput').value.trim();if(!raw){showToast('Enter one or more comma-separated integers.');return;}const parts=raw.split(',').map(s=>s.trim());if(parts.length>30){showToast('Limit is 30 nodes for a clear visualization.');return;}if(parts.some(s=>!/^[-+]?\d+$/.test(s)||!Number.isSafeInteger(Number(s)))){showToast('Use comma-separated safe integers, such as 10, 20, 30.');return;}const values=parts.map(Number);history.push(cloneNodes(nodes));nodes=values.map(makeNode);trace=null;renderGraph(nodes);renderStats(nodes);renderPointerList(null);renderTraceIdle();$('validationMessage').textContent='';if(activeOp==='insertAtPosition')renderFields(OP_META[activeOp].fields);showToast(`Loaded ${nodes.length} node(s).`);}
+  function loadList(){stopPlayback();const raw=$('seedInput').value.trim();if(!raw){showToast('Enter one or more comma-separated integers.');return;}const parts=raw.split(',').map(s=>s.trim());if(parts.length>30){showToast('Limit is 30 nodes for a clear visualization.');return;}if(parts.some(s=>!/^[-+]?\d+$/.test(s)||!Number.isSafeInteger(Number(s)))){showToast('Use comma-separated safe integers, such as 10, 20, 30.');return;}const values=parts.map(Number);history.push(cloneNodes(nodes));$('undoBtn').disabled=false;nodes=values.map(makeNode);trace=null;renderGraph(nodes);renderStats(nodes);renderPointerList(null);renderTraceIdle();$('validationMessage').textContent='';if(activeOp==='insertAtPosition')renderFields(OP_META[activeOp].fields);showToast(`Loaded ${nodes.length} node(s).`);}
   function undo(){if(!history.length){showToast('Nothing to undo.');return;}stopPlayback();nodes=history.pop();trace=null;renderGraph(nodes);renderStats(nodes);renderPointerList(null);renderTraceIdle();$('undoBtn').disabled=history.length===0;showToast('Undid the last committed change.');}
   function reset(){stopPlayback();history=[];nodes=[makeNode(10),makeNode(20),makeNode(30)];trace=null;$('seedInput').value='10, 20, 30';renderGraph(nodes);renderStats(nodes);renderPointerList(null);renderTraceIdle();$('undoBtn').disabled=true;selectOperation('insertFront');showToast('Restored the sample list.');}
   function renderInitial(){renderOperationList();renderGraph(nodes);renderStats(nodes);renderRules();renderTraceIdle();selectOperation('insertFront');}
+  if (typeof document !== 'undefined') {
   document.querySelectorAll('.structure-tab').forEach(btn=>btn.addEventListener('click',()=>setType(btn.dataset.type)));
   $('operationSearch').addEventListener('input',e=>renderOperationList(e.target.value));
   $('operationForm').addEventListener('submit',e=>{e.preventDefault();startOperation(false);});
@@ -514,9 +515,10 @@
   $('showRulesBtn').addEventListener('click',()=>{const content=$('rulesContent');const opening=content.classList.contains('hidden');content.classList.toggle('hidden',!opening);$('showRulesBtn').setAttribute('aria-expanded',String(opening));$('showRulesBtn').querySelector('span').textContent=opening?'−':'＋';});
   document.addEventListener('keydown',e=>{if(e.key==='/'&&!['INPUT','TEXTAREA'].includes(document.activeElement.tagName)){e.preventDefault();$('operationSearch').focus();}if(e.key==='Escape'){stopPlayback();$('operationSearch').value='';renderOperationList('');}});
   renderInitial();
+  }
 
   // Expose a pure engine to make regression testing possible without a UI framework.
-  window.NodeLabTest = {
+  globalThis.NodeLabTest = {
     getOperations:()=>Object.keys(OP_META),
     setTypeForTest:t=>{if(!TYPE_INFO[t])throw Error('Unknown list type');type=t;},
     executeForTest:(op,vals,list)=>{const oldNodes=nodes,oldType=type,oldId=nextId;try{type=list?.type||type;nodes=(list?.values||[]).map(makeNode);const result=buildOperation(op,vals||{});return result.error?{error:result.error}:{result:result.result.map(n=>n.value),output:result.output,steps:result.steps.length};}finally{nodes=oldNodes;type=oldType;nextId=oldId;}},
