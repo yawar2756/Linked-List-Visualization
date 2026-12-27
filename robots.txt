@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://linked-list-visualization.onrender.com/sitemap.xml
