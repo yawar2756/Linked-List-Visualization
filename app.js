@@ -49,6 +49,14 @@
   let nextId = 1;
   let nodes = [makeNode(10), makeNode(20), makeNode(30)];
   let history = [];
+  const future = [];
+  function remember(view) {
+    future.length = 0;
+    $('redoBtn').disabled = true;
+    history.push(cloneNodes(view));
+    if (history.length > 30) history.shift();
+    $('undoBtn').disabled = false;
+  }
   let activeOp = 'insertFront';
   let trace = null;
   let playTimer = null;
@@ -478,7 +486,7 @@
   }
   function commitTrace(){
     if(!trace||trace.committed)return;
-    if(trace.mutates){history.push(cloneNodes(trace.before));if(history.length>30)history.shift();nodes=cloneNodes(trace.result);}
+    if(trace.mutates){remember(trace.before);nodes=cloneNodes(trace.result);}
     trace.committed=true;stopPlayback();$('undoBtn').disabled=history.length===0;
     const last=trace.steps[trace.steps.length-1];if(last&&!last.output&&trace.output)last.output=trace.output;
     if(trace.mutates)renderStats(nodes);
@@ -499,12 +507,43 @@
   function stopPlayback(){if(playTimer){clearInterval(playTimer);playTimer=null;}const b=$('playPauseBtn');if(b)b.textContent='▶ Play';}
   function togglePlayback(){if(!trace||trace.index>=trace.steps.length-1)return;if(playTimer){stopPlayback();return;}$('playPauseBtn').textContent='Ⅱ Pause';playTimer=setInterval(()=>{if(!trace||trace.index>=trace.steps.length-1){stopPlayback();return;}nextStep();},1050);}
   function showToast(message){const t=$('toast');t.textContent=message;t.classList.add('visible');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('visible'),2800);}
-  function loadList(){stopPlayback();const raw=$('seedInput').value.trim();if(!raw){showToast('Enter one or more comma-separated integers.');return;}const parts=raw.split(',').map(s=>s.trim());if(parts.length>30){showToast('Limit is 30 nodes for a clear visualization.');return;}if(parts.some(s=>!/^[-+]?\d+$/.test(s)||!Number.isSafeInteger(Number(s)))){showToast('Use comma-separated safe integers, such as 10, 20, 30.');return;}const values=parts.map(Number);history.push(cloneNodes(nodes));$('undoBtn').disabled=false;nodes=values.map(makeNode);trace=null;renderGraph(nodes);renderStats(nodes);renderPointerList(null);renderTraceIdle();$('validationMessage').textContent='';if(activeOp==='insertAtPosition')renderFields(OP_META[activeOp].fields);showToast(`Loaded ${nodes.length} node(s).`);}
-  function undo(){if(!history.length){showToast('Nothing to undo.');return;}stopPlayback();nodes=history.pop();trace=null;renderGraph(nodes);renderStats(nodes);renderPointerList(null);renderTraceIdle();$('undoBtn').disabled=history.length===0;showToast('Undid the last committed change.');}
-  function reset(){stopPlayback();history=[];nodes=[makeNode(10),makeNode(20),makeNode(30)];trace=null;$('seedInput').value='10, 20, 30';renderGraph(nodes);renderStats(nodes);renderPointerList(null);renderTraceIdle();$('undoBtn').disabled=true;selectOperation('insertFront');showToast('Restored the sample list.');}
+  function loadList(){stopPlayback();const raw=$('seedInput').value.trim();if(!raw){showToast('Enter one or more comma-separated integers.');return;}const parts=raw.split(',').map(s=>s.trim());if(parts.length>30){showToast('Limit is 30 nodes for a clear visualization.');return;}if(parts.some(s=>!/^[-+]?\d+$/.test(s)||!Number.isSafeInteger(Number(s)))){showToast('Use comma-separated safe integers, such as 10, 20, 30.');return;}const values=parts.map(Number);remember(nodes);nodes=values.map(makeNode);trace=null;renderGraph(nodes);renderStats(nodes);renderPointerList(null);renderTraceIdle();$('validationMessage').textContent='';if(activeOp==='insertAtPosition')renderFields(OP_META[activeOp].fields);showToast(`Loaded ${nodes.length} node(s).`);}
+  function restore(from, to, message) {
+    if (!from.length) return;
+    stopPlayback();
+    to.push(cloneNodes(nodes));
+    nodes = from.pop();
+    trace = null;
+    $('seedInput').value = nodes.map(n => n.value).join(', ');
+    $('validationMessage').textContent = '';
+    renderGraph(nodes); renderStats(nodes); renderPointerList(null); renderTraceIdle();
+    $('redoBtn').disabled = future.length === 0;
+    $('undoBtn').disabled = history.length === 0;
+    showToast(message);
+  }
+  function undo() { restore(history, future, 'Undid the last change.'); }
+  function redo() { restore(future, history, 'Restored the change.'); }
+  function reset(){stopPlayback();history=[];future.length=0;$('redoBtn').disabled=true;nodes=[makeNode(10),makeNode(20),makeNode(30)];trace=null;$('seedInput').value='10, 20, 30';renderGraph(nodes);renderStats(nodes);renderPointerList(null);renderTraceIdle();$('undoBtn').disabled=true;selectOperation('insertFront');showToast('Restored the sample list.');}
   function renderInitial(){renderOperationList();renderGraph(nodes);renderStats(nodes);renderRules();renderTraceIdle();selectOperation('insertFront');}
   if (typeof document !== 'undefined') {
   document.querySelectorAll('.structure-tab').forEach(btn=>btn.addEventListener('click',()=>setType(btn.dataset.type)));
+  $('redoBtn').addEventListener('click', redo);
+  document.addEventListener('keydown', event => {
+    if (event.target.closest('input,textarea,[contenteditable]')) return;
+    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'z') {
+      event.preventDefault();
+      if (event.shiftKey) redo(); else undo();
+    }
+    if (!event.target.matches('.structure-tab')) return;
+    const tabs = Array.from(document.querySelectorAll('.structure-tab'));
+    const i = tabs.indexOf(event.target);
+    const target = {ArrowLeft: (i + tabs.length - 1) % tabs.length,
+      ArrowRight: (i + 1) % tabs.length, Home: 0, End: tabs.length - 1}[event.key];
+    if (target === undefined) return;
+    event.preventDefault();
+    tabs[target].focus();
+    setType(tabs[target].dataset.type);
+  });
   $('operationSearch').addEventListener('input',e=>renderOperationList(e.target.value));
   $('operationForm').addEventListener('submit',e=>{e.preventDefault();startOperation(false);});
   $('quickRunBtn').addEventListener('click',()=>startOperation(true));

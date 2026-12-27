@@ -8,3 +8,6 @@
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
 
 .role-pill.role-left{background:var(--mint-soft);color:var(--mint)}.role-pill.role-right{background:var(--orange-soft);color:var(--orange)}
+
+.panel-tools { flex-wrap: wrap; justify-content: flex-end; }
+.structure-tab:focus-visible, .small-button:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
