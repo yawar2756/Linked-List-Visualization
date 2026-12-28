@@ -10,6 +10,7 @@ A responsive, offline-friendly interactive lab for learning **singly linked list
 - C reference snippets for core pointer operations, adapted to each list type.
 - Load a custom list, undo, reset, dark mode, keyboard `/` shortcut for operation search.
 - Built with plain HTML, CSS, and JavaScript. No build step, framework, external API, or runtime dependency.
+- Cancel an unfinished trace without changing the list, or finish it and review each step.
 - Built-in regression test helper for core operation and edge-case checks (29 assertions).
 
 ## Run locally
@@ -19,6 +20,10 @@ A responsive, offline-friendly interactive lab for learning **singly linked list
 3. Pick a structure and operation in the interactive lab.
 
 The site uses system font stacks and local assets, so it runs offline without third-party requests.
+
+## Live demo
+
+[Open NodeLab](https://linked-list-visualization.onrender.com/).
 
 ## GitHub Pages
 

@@ -104,10 +104,10 @@
             </div>
 
             <div class="panel trace-panel" id="tracePanel">
-              <div class="panel-topline"><div><div class="section-kicker">EXECUTION TRACE</div><h3>Follow every step</h3></div><span class="trace-status" id="traceStatus">Ready to run</span></div>
+              <div class="panel-topline"><div><div class="section-kicker">EXECUTION TRACE</div><h3>Follow every step</h3></div><span class="trace-status" id="traceStatus" role="status">Ready to run</span></div>
               <div class="trace-progress"><div class="trace-progress-fill" id="traceProgressFill"></div></div>
               <div class="trace-step-content" id="traceStepContent"><div class="trace-placeholder"><span class="placeholder-icon">⌁</span><div><b>Your pointer trace starts here.</b><p>Choose an operation above and press “Visualize operation” to step through its logic.</p></div></div></div>
-              <div class="trace-controls"><button class="small-button" id="prevStepBtn" type="button" disabled>← Previous</button><div class="step-count" id="stepCount">No active trace</div><div class="trace-control-right"><button class="small-button" id="playPauseBtn" type="button" disabled>▶ Play</button><button class="button secondary" id="nextStepBtn" type="button" disabled>Next step →</button></div></div>
+              <div class="trace-controls"><button class="small-button" id="prevStepBtn" type="button" disabled>← Previous</button><div class="step-count" id="stepCount">No active trace</div><div class="trace-control-right"><button class="small-button" id="cancelTraceBtn" type="button" hidden>Cancel</button><button class="small-button" id="playPauseBtn" type="button" disabled>▶ Play</button><button class="button secondary" id="nextStepBtn" type="button" disabled>Next step →</button></div></div>
             </div>
           </section>
 
@@ -167,6 +167,6 @@
   </div>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
   <script src="linear.js"></script>
-  <script src="app.js"></script>
+  <script src="app.js?v=2.1"></script>
 </body>
 </html>

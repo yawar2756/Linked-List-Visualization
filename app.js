@@ -474,15 +474,16 @@
   }
   function renderRules(){const text=TYPE_INFO[type].rule;const bullets=type==='singly'?['`head == NULL` means the list is empty.','The tail’s `next` must be NULL.','To delete the tail, keep both temp and prev.']:type==='circular'?['Empty: `head == NULL`.','One node: `head->next == head`.','Tail’s `next` must always point to head.','Never loop until NULL; a circular list has no NULL next link.']:['Head’s `prev` is NULL.','Tail’s `next` is NULL.','Every link update needs a matching reverse-link update.'];$('rulesContent').innerHTML=`<p>${esc(text)}</p><ul>${bullets.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`;}
   function updateCode(){const source=codeFor(activeOp,type);$('codeTitle').textContent=activeOp+'()';$('codeFileLabel').textContent=TYPE_INFO[type].file;$('codeContent').textContent=source;$('codeNote').textContent=({insertFront:'Core allocation and head-linking logic. Check malloc before using the returned pointer.',insertEnd:'Tail traversal differs in a circular list: stop when temp->next == head.',deleteFront:'The circular and doubly linked versions need extra links repaired.',deleteEnd:'Single-node deletion is the edge case to test first. In a circular list prev may stay NULL for one node.',insertAtPosition:'This reference shows the core splice. A production function must validate positions and handle head/append cases.',deleteAtPosition:'This reference highlights the splice. Validate bounds and handle head/tail before dereferencing.',search:'Circular lists use a do-while pattern so the head is inspected once.',count:'Circular traversal stops when temp returns to head.',display:'Circular traversal stops at head; do not use temp != NULL for a circular loop.',reverse:'Reverse operations need structure-specific link repairs; follow the trace for the selected type.',update:'This version updates the first matching value and leaves the node links unchanged.'})[activeOp]||'C reference logic for the selected operation. Review structure-specific edge cases before using as a complete lab submission.';}
-  function renderTraceIdle(){ $('traceStatus').textContent='Ready to run';$('traceProgressFill').style.width='0%';$('traceStepContent').innerHTML='<div class="trace-placeholder"><span class="placeholder-icon">⌁</span><div><b>Your pointer trace starts here.</b><p>Choose an operation and press “Visualize operation” to step through its logic.</p></div></div>';$('prevStepBtn').disabled=true;$('nextStepBtn').disabled=true;$('playPauseBtn').disabled=true;$('playPauseBtn').textContent='▶ Play';$('stepCount').textContent='No active trace';$('undoBtn').disabled=history.length===0;}
+  function renderTraceIdle(){ $('cancelTraceBtn').hidden=true;$('traceStatus').textContent='Ready to run';$('traceProgressFill').style.width='0%';$('traceStepContent').innerHTML='<div class="trace-placeholder"><span class="placeholder-icon">⌁</span><div><b>Your pointer trace starts here.</b><p>Choose an operation and press “Visualize operation” to step through its logic.</p></div></div>';$('prevStepBtn').disabled=true;$('nextStepBtn').disabled=true;$('playPauseBtn').disabled=true;$('playPauseBtn').textContent='▶ Play';$('stepCount').textContent='No active trace';$('undoBtn').disabled=history.length===0;}
   function renderCurrentTrace(){
     if(!trace){renderGraph(nodes);renderStats(nodes);renderTraceIdle();renderPointerList(null);return;}
+    if(trace.index===trace.steps.length-1&&!trace.committed)commitTrace();
+    $('cancelTraceBtn').hidden=trace.committed;
     const s=trace.steps[trace.index];renderGraph(s.viewNodes,s.roles,s.extraNode);renderStats(s.viewNodes);renderPointerList(s);
     $('traceStatus').textContent=trace.committed?(trace.index===trace.steps.length-1?'Completed':'Trace review'): 'In progress';
     $('traceProgressFill').style.width=`${trace.steps.length<=1?100:(trace.index/(trace.steps.length-1))*100}%`;
     $('traceStepContent').innerHTML=`<div class="trace-step-card"><div class="step-index">${String(trace.index+1).padStart(2,'0')}</div><div><h4>${esc(s.title)}</h4><p>${esc(s.detail)}</p><code class="trace-code">${esc(s.code||'/* conceptual pointer step */')}</code>${s.output?`<div class="trace-output">${esc(s.output)}</div>`:''}${trace.committed&&trace.index<trace.steps.length-1?'<div class="field-hint" style="margin-top:8px">Reviewing a historical step. The final operation result is already committed.</div>':''}</div></div>`;
     $('prevStepBtn').disabled=trace.index<=0;$('nextStepBtn').disabled=trace.index>=trace.steps.length-1;$('playPauseBtn').disabled=trace.index>=trace.steps.length-1;$('stepCount').textContent=`STEP ${trace.index+1} / ${trace.steps.length}`;$('undoBtn').disabled=history.length===0;
-    if(trace.index===trace.steps.length-1&&!trace.committed)commitTrace();
   }
   function commitTrace(){
     if(!trace||trace.committed)return;
@@ -498,11 +499,18 @@
     const parsed=readFields();if(parsed.error){$('validationMessage').textContent=parsed.error;showToast(parsed.error);return false;}$('validationMessage').textContent='';
     const result=buildOperation(activeOp,parsed.values);if(result.error){$('validationMessage').textContent=result.error;showToast(result.error);return false;}
     trace={...result,index:0,committed:false};
-    if(instant){trace.index=trace.steps.length-1;commitTrace();renderGraph(nodes);renderStats(nodes);renderPointerList(trace.steps[trace.steps.length-1]);$('traceStatus').textContent='Completed';$('traceProgressFill').style.width='100%';$('traceStepContent').innerHTML=`<div class="trace-step-card"><div class="step-index">✓</div><div><h4>${esc(trace.steps[trace.steps.length-1].title)}</h4><p>${esc(trace.steps[trace.steps.length-1].detail)}</p><code class="trace-code">${esc(trace.steps[trace.steps.length-1].code||'/* done */')}</code>${trace.output?`<div class="trace-output">${esc(trace.output)}</div>`:''}</div></div>`;$('prevStepBtn').disabled=trace.steps.length<=1;$('nextStepBtn').disabled=true;$('playPauseBtn').disabled=true;$('stepCount').textContent=`STEP ${trace.steps.length} / ${trace.steps.length}`;}
+    if(instant){trace.index=trace.steps.length-1;commitTrace();$('cancelTraceBtn').hidden=true;renderGraph(nodes);renderStats(nodes);renderPointerList(trace.steps[trace.steps.length-1]);$('traceStatus').textContent='Completed';$('traceProgressFill').style.width='100%';$('traceStepContent').innerHTML=`<div class="trace-step-card"><div class="step-index">✓</div><div><h4>${esc(trace.steps[trace.steps.length-1].title)}</h4><p>${esc(trace.steps[trace.steps.length-1].detail)}</p><code class="trace-code">${esc(trace.steps[trace.steps.length-1].code||'/* done */')}</code>${trace.output?`<div class="trace-output">${esc(trace.output)}</div>`:''}</div></div>`;$('prevStepBtn').disabled=trace.steps.length<=1;$('nextStepBtn').disabled=true;$('playPauseBtn').disabled=true;$('stepCount').textContent=`STEP ${trace.steps.length} / ${trace.steps.length}`;}
     else renderCurrentTrace();
     return true;
   }
-  function nextStep(){if(!trace||trace.index>=trace.steps.length-1)return;trace.index++;renderCurrentTrace();if(trace.index===trace.steps.length-1)commitTrace();}
+  function nextStep(){if(!trace||trace.index>=trace.steps.length-1)return;trace.index++;renderCurrentTrace();}
+  function cancelTrace(){
+    if(!trace || trace.committed)return;
+    stopPlayback();
+    trace=null;
+    renderCurrentTrace();
+    showToast('Trace canceled. No changes applied.');
+  }
   function previousStep(){if(!trace||trace.index<=0)return;stopPlayback();trace.index--;renderCurrentTrace();}
   function stopPlayback(){if(playTimer){clearInterval(playTimer);playTimer=null;}const b=$('playPauseBtn');if(b)b.textContent='▶ Play';}
   function togglePlayback(){if(!trace||trace.index>=trace.steps.length-1)return;if(playTimer){stopPlayback();return;}$('playPauseBtn').textContent='Ⅱ Pause';playTimer=setInterval(()=>{if(!trace||trace.index>=trace.steps.length-1){stopPlayback();return;}nextStep();},1050);}
@@ -547,6 +555,7 @@
   $('operationSearch').addEventListener('input',e=>renderOperationList(e.target.value));
   $('operationForm').addEventListener('submit',e=>{e.preventDefault();startOperation(false);});
   $('quickRunBtn').addEventListener('click',()=>startOperation(true));
+  $('cancelTraceBtn').addEventListener('click',cancelTrace);
   $('nextStepBtn').addEventListener('click',nextStep);$('prevStepBtn').addEventListener('click',previousStep);$('playPauseBtn').addEventListener('click',togglePlayback);
   $('loadListBtn').addEventListener('click',loadList);$('seedInput').addEventListener('keydown',e=>{if(e.key==='Enter')loadList();});$('undoBtn').addEventListener('click',undo);$('resetBtn').addEventListener('click',reset);
   $('themeToggle').addEventListener('click',()=>{const isDark=document.documentElement.dataset.theme!=='dark';document.documentElement.dataset.theme=isDark?'dark':'light';$('themeToggle').textContent=isDark?'☼':'◐';});
